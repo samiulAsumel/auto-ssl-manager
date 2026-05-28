@@ -1,0 +1,31 @@
+# Runtime artifacts — never commit these
+*.lock
+*.bak.*
+*.bak
+results_*.txt
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Temp files generated during testing
+/tmp/ssl_test_*
+
+# Sensitive configs (use config.conf with placeholders instead)
+config.local.conf
+secrets.conf
+
+# Encrypted backup archives (large binaries)
+*.tar.gz.gpg
+*.tar.gz
+
+# Compiled/minified assets
+dist/
+build/

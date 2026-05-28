@@ -1,0 +1,18 @@
+[Unit]
+Description=Auto SSL Certificate Manager — Daily at 06:00
+Documentation=https://github.com/samiulAsumel/auto-ssl-manager
+Requires=sslmanager.service
+
+[Timer]
+# Run at 06:00 every day
+OnCalendar=*-*-* 06:00:00
+# Fire 1 minute after boot if a run was missed while system was down
+OnBootSec=1min
+Unit=sslmanager.service
+# Persist so a missed daily run fires on next boot
+Persistent=true
+# Randomized delay (0–300s) to avoid thundering-herd on multi-server deployments
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,16 @@
+[Unit]
+Description=Auto SSL Certificate Manager — Weekly Backup (Sunday 03:00)
+Documentation=https://github.com/samiulAsumel/auto-ssl-manager
+Requires=sslmanager-backup.service
+
+[Timer]
+# Run at 03:00 every Sunday
+OnCalendar=Sun *-*-* 03:00:00
+Unit=sslmanager-backup.service
+# Persist so a missed weekly backup fires on next boot
+Persistent=true
+# Randomized delay (0–600s) to spread load on multi-server environments
+RandomizedDelaySec=600
+
+[Install]
+WantedBy=timers.target

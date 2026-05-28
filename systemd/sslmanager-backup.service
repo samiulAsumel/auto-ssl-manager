@@ -1,0 +1,27 @@
+[Unit]
+Description=Auto SSL Certificate Manager — Weekly Certificate Backup
+Documentation=https://github.com/samiulAsumel/auto-ssl-manager
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/usr/local/bin/sslmanager/ssl_manager.sh
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/bin/sslmanager/ssl_manager.sh --backup
+StandardOutput=append:/var/log/sslmanager/ssl_manager.log
+StandardError=append:/var/log/sslmanager/ssl_manager.log
+
+# Security hardening
+PrivateTmp=true
+NoNewPrivileges=false
+ProtectSystem=false
+ReadWritePaths=/var/log/sslmanager /var/lib/sslmanager /var/backups/ssl-certs /etc/letsencrypt
+
+# Resource limits — backup can be slow for large cert stores
+CPUQuota=25%
+MemoryMax=256M
+TimeoutStartSec=1800
+
+[Install]
+WantedBy=multi-user.target
