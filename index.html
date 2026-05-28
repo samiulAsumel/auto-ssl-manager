@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Auto SSL Certificate Manager — production-grade bash SSL monitoring and auto-renewal with Email, Slack, Teams, and PagerDuty alerts for RHEL 9, Rocky Linux, and Ubuntu Server.">
+  <title>Auto SSL Certificate Manager — v1.0.0</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="progress-bar" role="progressbar" aria-label="Page scroll progress"></div>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- ═══════════════════════ HEADER ═══════════════════════ -->
+  <header id="site-header" role="banner">
+    <div class="header-brand">
+      <svg class="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="9" y="15" width="14" height="11" rx="2" fill="currentColor" opacity="0.9"/>
+        <path d="M11.5 15v-4.5a4.5 4.5 0 0 1 9 0V15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16" cy="20.5" r="1.8" fill="#050408"/>
+        <rect x="15.1" y="20" width="1.8" height="3.5" rx="0.9" fill="#050408"/>
+        <path d="M6 10 L16 6 L26 10" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.35"/>
+      </svg>
+      <span class="brand-text">SSL<span class="brand-sep">·</span>MANAGER</span>
+    </div>
+
+    <nav class="header-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#hero">Home</a>
+      <a class="nav-link" href="#architecture">Architecture</a>
+      <a class="nav-link" href="#scripts">Scripts</a>
+      <a class="nav-link" href="#status">Status</a>
+      <a class="nav-link" href="#alerts">Alerts</a>
+      <a class="nav-link" href="#renewal">Renewal</a>
+      <a class="nav-link" href="#playground">Playground</a>
+    </nav>
+
+    <div class="header-right">
+      <div class="header-status">
+        <span class="status-dot status-amber" aria-label="Monitoring active"></span>
+        <span class="status-label">MONITORING</span>
+      </div>
+      <a class="gh-btn" href="https://github.com/samiulAsumel/auto-ssl-manager" target="_blank" rel="noopener" aria-label="View on GitHub">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0112 6.8c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg>
+        GitHub
+      </a>
+    </div>
+
+    <button class="hamburger" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav-overlay" aria-label="Mobile navigation">
+    <a class="mnav-link" href="#hero">Home</a>
+    <a class="mnav-link" href="#architecture">Architecture</a>
+    <a class="mnav-link" href="#scripts">Scripts</a>
+    <a class="mnav-link" href="#status">Status</a>
+    <a class="mnav-link" href="#alerts">Alerts</a>
+    <a class="mnav-link" href="#renewal">Renewal</a>
+    <a class="mnav-link" href="#playground">Playground</a>
+  </nav>
+
+  <!-- ═══════════════════════ MAIN ═══════════════════════ -->
+  <main id="main-content">
+
+    <!-- ── HERO ────────────────────────────────────────────── -->
+    <section id="hero" aria-label="Hero">
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+          Production-Grade · Zero Dependencies · Pure Bash
+        </div>
+        <h1 class="hero-title">
+          SSL Certificate<br>
+          <span class="hero-title-line2">Auto-Renewal</span>
+        </h1>
+        <p class="hero-desc">
+          Monitors every domain's TLS certificate daily via openssl.
+          Fires Email, Slack, Teams, and PagerDuty alerts before expiry.
+          Auto-renews with certbot and verifies the new certificate.
+        </p>
+        <div class="hero-ctas">
+          <a class="cta-primary" href="https://github.com/samiulAsumel/auto-ssl-manager" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0112 6.8c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0022 12c0-5.52-4.48-10-10-10z"/></svg>
+            View on GitHub
+          </a>
+          <a class="cta-secondary" href="#scripts">Browse Scripts</a>
+        </div>
+        <div class="hero-badges">
+          <span class="hero-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>53 tests passing</span>
+          <span class="hero-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>RHEL 9 / Rocky / Ubuntu</span>
+          <span class="hero-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>systemd timer + cron</span>
+          <span class="hero-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>SIEM JSON export</span>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-terminal" role="region" aria-label="Live terminal output">
+          <div class="term-titlebar">
+            <div class="term-dots" aria-hidden="true">
+              <span class="term-dot term-dot-r"></span>
+              <span class="term-dot term-dot-y"></span>
+              <span class="term-dot term-dot-g"></span>
+            </div>
+            <span class="term-title">ssl_manager.sh — Run 20260528_020000</span>
+          </div>
+          <div class="term-body" id="hero-terminal" aria-live="polite" aria-label="Terminal output"></div>
+        </div>
+
+        <div class="hero-vault-stats">
+          <div class="vault-stat">
+            <div class="vault-stat-val">7</div>
+            <div class="vault-stat-label">Modules</div>
+          </div>
+          <div class="vault-stat">
+            <div class="vault-stat-val">4</div>
+            <div class="vault-stat-label">Alert Channels</div>
+          </div>
+          <div class="vault-stat">
+            <div class="vault-stat-val">53</div>
+            <div class="vault-stat-label">Tests</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── STATS BAR ───────────────────────────────────────── -->
+    <div id="stats-bar" role="complementary" aria-label="Key metrics">
+      <div class="stats-bar-inner">
+        <div class="stat-item"><div class="stat-num">24h</div><div class="stat-label">Check interval</div></div>
+        <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">SSL modules</div></div>
+        <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Alert channels</div></div>
+        <div class="stat-item"><div class="stat-num">53</div><div class="stat-label">Tests passing</div></div>
+        <div class="stat-item"><div class="stat-num">0</div><div class="stat-label">Dependencies</div></div>
+        <div class="stat-item"><div class="stat-num">v1</div><div class="stat-label">Current version</div></div>
+      </div>
+    </div>
+
+    <!-- ── QUICK INSTALL ───────────────────────────────────── -->
+    <section class="section" id="install" aria-labelledby="install-heading">
+      <div class="section-inner">
+        <div class="section-label">Get started</div>
+        <h2 class="section-heading" id="install-heading">One-command install</h2>
+        <p class="section-sub">Auto-detects nginx and Apache, installs a systemd timer. Falls back to cron on older systems.</p>
+
+        <div style="display:flex;flex-direction:column;gap:12px;max-width:680px;">
+          <div class="install-row pre-reveal">
+            <span class="install-label">Clone</span>
+            <div class="install-cmd">
+              <code>git clone https://github.com/samiulAsumel/auto-ssl-manager.git</code>
+              <button class="copy-btn" data-copy="git clone https://github.com/samiulAsumel/auto-ssl-manager.git" aria-label="Copy clone command">COPY</button>
+            </div>
+          </div>
+          <div class="install-row pre-reveal">
+            <span class="install-label">Add domains</span>
+            <div class="install-cmd">
+              <code>nano domains.conf  # one domain per line: example.com</code>
+              <button class="copy-btn" data-copy="nano domains.conf" aria-label="Copy add domains command">COPY</button>
+            </div>
+          </div>
+          <div class="install-row pre-reveal">
+            <span class="install-label">Configure</span>
+            <div class="install-cmd">
+              <code>nano config.conf  # set ALERT_EMAIL, SLACK_WEBHOOK, PAGERDUTY_KEY</code>
+              <button class="copy-btn" data-copy="nano config.conf" aria-label="Copy configure command">COPY</button>
+            </div>
+          </div>
+          <div class="install-row pre-reveal">
+            <span class="install-label">Install</span>
+            <div class="install-cmd">
+              <code>sudo bash install.sh</code>
+              <button class="copy-btn" data-copy="sudo bash install.sh" aria-label="Copy install command">COPY</button>
+            </div>
+          </div>
+          <div class="install-row pre-reveal">
+            <span class="install-label">Verify</span>
+            <div class="install-cmd">
+              <code>bash /usr/local/bin/sslmanager/scripts/health_check.sh</code>
+              <button class="copy-btn" data-copy="bash /usr/local/bin/sslmanager/scripts/health_check.sh" aria-label="Copy verify command">COPY</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ARCHITECTURE ────────────────────────────────────── -->
+    <section class="section" id="architecture" aria-labelledby="arch-heading">
+      <div class="section-inner">
+        <div class="section-label">How it works</div>
+        <h2 class="section-heading" id="arch-heading">Pipeline architecture</h2>
+        <p class="section-sub">Each daily run connects live to every domain via <em>openssl s_client</em>, checks the X.509 expiry date, categorises severity, and triggers renewal or alerting — all from a single orchestrator.</p>
+
+        <div class="pipeline-track pre-reveal" role="list" aria-label="SSL check pipeline steps">
+          <div class="pipeline-track-fill" id="pipeline-fill" aria-hidden="true"></div>
+          <div class="pipeline-step" role="listitem">
+            <div class="pipeline-node" id="pnode-0">01</div>
+            <span class="pipeline-label">Lock &amp;<br>Init</span>
+          </div>
+          <div class="pipeline-step" role="listitem">
+            <div class="pipeline-node" id="pnode-1">02</div>
+            <span class="pipeline-label">Read<br>Domains</span>
+          </div>
+          <div class="pipeline-step" role="listitem">
+            <div class="pipeline-node" id="pnode-2">03</div>
+            <span class="pipeline-label">openssl<br>Check</span>
+          </div>
+          <div class="pipeline-step" role="listitem">
+            <div class="pipeline-node" id="pnode-3">04</div>
+            <span class="pipeline-label">Categorize<br>Status</span>
+          </div>
+          <div class="pipeline-step" role="listitem">
+            <div class="pipeline-node" id="pnode-4">05</div>
+            <span class="pipeline-label">Alert<br>Dispatch</span>
+          </div>
+          <div class="pipeline-step" role="listitem">
+            <div class="pipeline-node" id="pnode-5">06</div>
+            <span class="pipeline-label">Auto-<br>Renew</span>
+          </div>
+          <div class="pipeline-step" role="listitem">
+            <div class="pipeline-node" id="pnode-6">07</div>
+            <span class="pipeline-label">Reload<br>Web Server</span>
+          </div>
+          <div class="pipeline-step" role="listitem">
+            <div class="pipeline-node" id="pnode-7">08</div>
+            <span class="pipeline-label">Verify<br>Renewal</span>
+          </div>
+          <div class="pipeline-step" role="listitem">
+            <div class="pipeline-node" id="pnode-8">09</div>
+            <span class="pipeline-label">Daily<br>Report</span>
+          </div>
+        </div>
+
+        <div class="arch-pipeline" style="margin-top:32px;">
+          <div class="arch-step pre-reveal">
+            <div class="arch-step-num">01–02</div>
+            <div class="arch-step-name">Lock + Domains</div>
+            <div class="arch-step-desc">Acquire PID lock, parse domains.conf — skips blank lines and comments.</div>
+          </div>
+          <div class="arch-step pre-reveal">
+            <div class="arch-step-num">03–04</div>
+            <div class="arch-step-name">Check + Categorize</div>
+            <div class="arch-step-desc">openssl s_client fetches live cert. Expiry date parsed and bucketed: OK / WARNING / URGENT / CRITICAL / EXPIRED.</div>
+          </div>
+          <div class="arch-step pre-reveal">
+            <div class="arch-step-num">05</div>
+            <div class="arch-step-name">Alert Dispatch</div>
+            <div class="arch-step-desc">CRITICAL/EXPIRED → immediate. URGENT → 24 h rate-limit. WARNING → 48 h rate-limit. Daily HTML status digest always fires.</div>
+          </div>
+          <div class="arch-step pre-reveal">
+            <div class="arch-step-num">06–08</div>
+            <div class="arch-step-name">Renew → Reload → Verify</div>
+            <div class="arch-step-desc">certbot renew with 3 retries. Auto-detects nginx or Apache and reloads. Re-fetches live cert and confirms &gt;60 d remaining.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SCRIPTS EXPLORER ────────────────────────────────── -->
+    <section class="section" id="scripts" aria-labelledby="scripts-heading">
+      <div class="section-inner">
+        <div class="section-label">Source code</div>
+        <h2 class="section-heading" id="scripts-heading">Script explorer</h2>
+        <p class="section-sub">Browse every file in the repository. All scripts are pure Bash with zero external dependencies beyond standard Linux coreutils, openssl, and certbot.</p>
+
+        <div class="scripts-layout pre-reveal">
+          <aside class="scripts-sidebar">
+            <div class="scripts-search-wrap">
+              <input class="scripts-search" id="scripts-search" type="search" placeholder="Search scripts…" aria-label="Search scripts">
+            </div>
+            <ul class="script-nav-list" id="script-nav-list" role="listbox" aria-label="Script files">
+            </ul>
+          </aside>
+          <div class="scripts-content" id="scripts-content" role="region" aria-live="polite" aria-label="Script viewer">
+            <p style="color:var(--text-muted);font-size:13px;">Select a script from the sidebar.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── STATUS LEVELS ──────────────────────────────────── -->
+    <section class="section" id="status" aria-labelledby="status-heading">
+      <div class="section-inner">
+        <div class="section-label">Expiry thresholds</div>
+        <h2 class="section-heading" id="status-heading">Status levels</h2>
+        <p class="section-sub">Five severity buckets drive independent alert and renewal logic. Thresholds are fully configurable in <code style="font-family:var(--font-mono);color:var(--amber);font-size:13px;">config.conf</code>.</p>
+
+        <div class="det-tabs" role="tablist" aria-label="Certificate status tabs">
+          <button class="det-tab active" role="tab" aria-selected="true" aria-controls="status-ok" data-panel="status-ok">✅ OK</button>
+          <button class="det-tab" role="tab" aria-selected="false" aria-controls="status-warning" data-panel="status-warning">⚠️ WARNING</button>
+          <button class="det-tab" role="tab" aria-selected="false" aria-controls="status-urgent" data-panel="status-urgent">🟠 URGENT</button>
+          <button class="det-tab" role="tab" aria-selected="false" aria-controls="status-critical" data-panel="status-critical">🔴 CRITICAL</button>
+          <button class="det-tab" role="tab" aria-selected="false" aria-controls="status-expired" data-panel="status-expired">💀 EXPIRED</button>
+        </div>
+
+        <div class="det-panel active" id="status-ok" role="tabpanel">
+          <div class="det-grid">
+            <div class="det-card"><span class="det-card-sev sev-ok">OK</span><div class="det-card-title">More than 30 days</div><div class="det-card-desc">Certificate is valid. No alert fired. Included in the daily HTML status report only.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-ok">OK</span><div class="det-card-title">Post-renewal verify</div><div class="det-card-desc">After a successful certbot renew, the live cert is re-fetched and confirmed &gt;60 d to ensure the new cert is actually serving.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-ok">OK</span><div class="det-card-title">Daily digest entry</div><div class="det-card-desc">Every OK domain appears in the HTML status table emailed at 07:00 with days remaining highlighted in green.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-ok">OK</span><div class="det-card-title">SIEM export</div><div class="det-card-desc">OK results are included in the JSON/NDJSON/CSV export for full certificate inventory in your SIEM or monitoring stack.</div></div>
+          </div>
+        </div>
+
+        <div class="det-panel" id="status-warning" role="tabpanel">
+          <div class="det-grid">
+            <div class="det-card"><span class="det-card-sev sev-warning">WARNING</span><div class="det-card-title">15–30 days remaining</div><div class="det-card-desc">Default threshold: THRESHOLD_WARNING=30. First notice alert — renew manually or let auto-renewal handle it.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-warning">WARNING</span><div class="det-card-title">48-hour cooldown</div><div class="det-card-desc">Rate-limited to one alert per 48 hours per domain. State stored in /var/lib/sslmanager as a timestamp file.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-warning">WARNING</span><div class="det-card-title">No auto-renew yet</div><div class="det-card-desc">Auto-renewal only triggers once the domain crosses RENEWAL_THRESHOLD (default: 30 d). WARNING does not trigger certbot on its own.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-warning">WARNING</span><div class="det-card-title">Multi-channel alert</div><div class="det-card-desc">Dispatched via ALERT_METHOD channels — typically email. Colour-coded amber in the HTML email table.</div></div>
+          </div>
+        </div>
+
+        <div class="det-panel" id="status-urgent" role="tabpanel">
+          <div class="det-grid">
+            <div class="det-card"><span class="det-card-sev sev-urgent">URGENT</span><div class="det-card-title">7–14 days remaining</div><div class="det-card-desc">Default threshold: THRESHOLD_URGENT=14. Escalated alert — action required soon.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-urgent">URGENT</span><div class="det-card-title">24-hour cooldown</div><div class="det-card-desc">Rate-limited to one alert per 24 hours per domain. Shorter window than WARNING — more frequent reminders.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-urgent">URGENT</span><div class="det-card-title">Triggers auto-renew</div><div class="det-card-desc">Falls within RENEWAL_THRESHOLD=30 so certbot renew is attempted. Three retries with 5-second back-off between attempts.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-urgent">URGENT</span><div class="det-card-title">Renewal verification</div><div class="det-card-desc">After certbot succeeds, verify_renewal re-fetches the live cert and confirms the new expiry is &gt;60 days. Sends CRITICAL if verification fails.</div></div>
+          </div>
+        </div>
+
+        <div class="det-panel" id="status-critical" role="tabpanel">
+          <div class="det-grid">
+            <div class="det-card"><span class="det-card-sev sev-critical">CRITICAL</span><div class="det-card-title">Fewer than 7 days</div><div class="det-card-desc">Default threshold: THRESHOLD_CRITICAL=7. Emergency level — cert may expire before the next scheduled run without intervention.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-critical">CRITICAL</span><div class="det-card-title">No cooldown — always fires</div><div class="det-card-desc">Rate-limiting is bypassed. Every run fires a CRITICAL alert until the domain is renewed or removed from domains.conf.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-critical">CRITICAL</span><div class="det-card-title">Immediate certbot renew</div><div class="det-card-desc">certbot renew --cert-name DOMAIN --quiet attempted with up to 3 retries. On all-attempts-failed, a second CRITICAL alert is sent.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-critical">CRITICAL</span><div class="det-card-title">PagerDuty trigger</div><div class="det-card-desc">If PAGERDUTY_KEY is configured, a PagerDuty event is raised with severity=critical and the domain name as the dedup key.</div></div>
+          </div>
+        </div>
+
+        <div class="det-panel" id="status-expired" role="tabpanel">
+          <div class="det-grid">
+            <div class="det-card"><span class="det-card-sev sev-expired">EXPIRED</span><div class="det-card-title">Days remaining &lt; 0</div><div class="det-card-desc">Certificate has already expired. HTTPS connections to this domain are failing for all clients that validate certificates.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-expired">EXPIRED</span><div class="det-card-title">No cooldown — always fires</div><div class="det-card-desc">Alert fires on every single run until the domain is renewed. No rate-limiting for expired certificates.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-expired">EXPIRED</span><div class="det-card-title">Emergency renew attempt</div><div class="det-card-desc">certbot renew is attempted immediately. If certbot fails (e.g. ACME challenge blocked), a follow-up CRITICAL alert details the error.</div></div>
+            <div class="det-card"><span class="det-card-sev sev-expired">EXPIRED</span><div class="det-card-title">All channels fire</div><div class="det-card-desc">Email + Slack + Teams + PagerDuty all fire simultaneously. EXPIRED is the highest-severity state in the system.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ALERTS ──────────────────────────────────────────── -->
+    <section class="section" id="alerts" aria-labelledby="alerts-heading">
+      <div class="section-inner">
+        <div class="section-label">Alert engine</div>
+        <h2 class="section-heading" id="alerts-heading">Four delivery channels</h2>
+        <p class="section-sub">Set <code style="font-family:var(--font-mono);color:var(--amber);font-size:13px;">ALERT_METHOD="email,slack"</code> for multi-channel. PagerDuty fires automatically on CRITICAL/EXPIRED if the key is set.</p>
+
+        <div class="alert-layout pre-reveal">
+          <!-- Email mock -->
+          <div class="alert-email-mock">
+            <div class="email-header-bar">
+              <div class="email-subject">[SSLAlert][CRITICAL] shop.example.com expires in 3 days</div>
+              <div class="email-meta">From: sslmanager@server01 · To: ops@company.com · Just now</div>
+            </div>
+            <div class="email-body">
+              <div class="email-metric-row">
+                <div class="email-metric"><div class="email-metric-val" style="color:var(--red)">1</div><div class="email-metric-key">CRITICAL</div></div>
+                <div class="email-metric"><div class="email-metric-val" style="color:var(--amber)">1</div><div class="email-metric-key">URGENT</div></div>
+                <div class="email-metric"><div class="email-metric-val" style="color:var(--emerald)">2</div><div class="email-metric-key">OK</div></div>
+              </div>
+              <div class="email-row">
+                <span class="email-row-key" style="color:var(--red)">CRITICAL</span>
+                <span class="email-row-val">shop.example.com:443 — expires 2026-05-31 (3 days) — auto-renew attempted</span>
+              </div>
+              <div class="email-row">
+                <span class="email-row-key" style="color:var(--amber)">URGENT</span>
+                <span class="email-row-val">blog.example.com:443 — expires 2026-06-06 (9 days) — certbot renew queued</span>
+              </div>
+              <div class="email-row">
+                <span class="email-row-key" style="color:var(--emerald)">OK</span>
+                <span class="email-row-val">api.example.com:443 — expires 2026-08-23 (87 days)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Channels -->
+          <div class="alert-channels">
+            <div class="alert-channel">
+              <div class="alert-channel-icon" style="background:var(--amber-soft)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <div>
+                <div class="alert-channel-name">Email</div>
+                <div class="alert-channel-desc">HTML email via mailx or sendmail. Colour-coded domain expiry table.</div>
+              </div>
+              <span class="alert-channel-status status-active">ACTIVE</span>
+            </div>
+            <div class="alert-channel">
+              <div class="alert-channel-icon" style="background:var(--indigo-soft)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--indigo)" aria-hidden="true"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>
+              </div>
+              <div>
+                <div class="alert-channel-name">Slack</div>
+                <div class="alert-channel-desc">Incoming Webhook — domain, days remaining, and severity per message.</div>
+              </div>
+              <span class="alert-channel-status status-config">CONFIGURE</span>
+            </div>
+            <div class="alert-channel">
+              <div class="alert-channel-icon" style="background:var(--indigo-soft)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--indigo-bright)" aria-hidden="true"><path d="M11.5 2.7L3 7.3v9.4l8.5 4.6 8.5-4.6V7.3L11.5 2.7zm0 1.6l6.7 3.7-6.7 3.7L4.8 8l6.7-3.7zM4 9.1l7 3.8v7.5L4 16.6V9.1zm8 11.3v-7.5l7-3.8v7.5L12 20.4z"/></svg>
+              </div>
+              <div>
+                <div class="alert-channel-name">Microsoft Teams</div>
+                <div class="alert-channel-desc">Incoming Webhook connector — MessageCard format with expiry details.</div>
+              </div>
+              <span class="alert-channel-status status-config">CONFIGURE</span>
+            </div>
+            <div class="alert-channel">
+              <div class="alert-channel-icon" style="background:var(--red-soft)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--red)" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+              </div>
+              <div>
+                <div class="alert-channel-name">PagerDuty</div>
+                <div class="alert-channel-desc">Events API v2 — domain name as dedup key. Fires on CRITICAL + EXPIRED.</div>
+              </div>
+              <span class="alert-channel-status status-crit">CRITICAL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RENEWAL FLOW ─────────────────────────────────────── -->
+    <section class="section" id="renewal" aria-labelledby="renewal-heading">
+      <div class="section-inner">
+        <div class="section-label">Auto-renewal pipeline</div>
+        <h2 class="section-heading" id="renewal-heading">Zero-downtime renewal flow</h2>
+        <p class="section-sub"><code style="font-family:var(--font-mono);color:var(--amber);font-size:13px;">renew_letsencrypt.sh</code> orchestrates the full renewal cycle — certbot, web server reload, live verification, and state recording — with three retries and alerting on failure.</p>
+
+        <div class="threat-grid pre-reveal">
+          <div class="threat-card threat-critical">
+            <div class="threat-card-icon" style="background:var(--amber-soft)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div class="threat-card-title">Threshold Check</div>
+            <div class="threat-card-desc">Renewal is triggered when days remaining falls below RENEWAL_THRESHOLD (default: 30 d). Every domain in ALL_RESULTS is evaluated after the check phase.</div>
+            <div class="threat-card-tags"><span class="threat-tag">ssl_manager.sh</span><span class="threat-tag">config.conf</span></div>
+          </div>
+          <div class="threat-card threat-critical">
+            <div class="threat-card-icon" style="background:var(--amber-soft)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+            <div class="threat-card-title">certbot renew</div>
+            <div class="threat-card-desc">Runs <code style="font-size:11px;color:var(--amber)">certbot renew --cert-name DOMAIN --quiet</code> with up to 3 attempts and a 5-second back-off. Logs stdout and stderr for each attempt.</div>
+            <div class="threat-card-tags"><span class="threat-tag">renew_letsencrypt.sh</span></div>
+          </div>
+          <div class="threat-card threat-critical">
+            <div class="threat-card-icon" style="background:var(--amber-soft)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <div class="threat-card-title">Reload Web Server</div>
+            <div class="threat-card-desc">Auto-detects nginx or Apache via systemctl and pgrep. Tests config syntax before reload (<code style="font-size:11px;color:var(--amber)">nginx -t</code> or <code style="font-size:11px;color:var(--amber)">apachectl -t</code>) to prevent downtime.</div>
+            <div class="threat-card-tags"><span class="threat-tag">reload_webserver.sh</span></div>
+          </div>
+          <div class="threat-card threat-critical">
+            <div class="threat-card-icon" style="background:var(--amber-soft)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="threat-card-title">Verify Renewal</div>
+            <div class="threat-card-desc">Re-fetches the live certificate via openssl s_client and confirms the new expiry is more than 60 days away. Sends a CRITICAL alert if verification fails after renewal.</div>
+            <div class="threat-card-tags"><span class="threat-tag">verify_renewal.sh</span></div>
+          </div>
+          <div class="threat-card threat-high">
+            <div class="threat-card-icon" style="background:var(--amber-soft)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+            <div class="threat-card-title">Record Renewal</div>
+            <div class="threat-card-desc">Writes a timestamp and new expiry date to the state directory (<code style="font-size:11px;color:var(--amber)">/var/lib/sslmanager</code>) for auditing and rate-limit state management.</div>
+            <div class="threat-card-tags"><span class="threat-tag">renew_letsencrypt.sh</span></div>
+          </div>
+          <div class="threat-card threat-high">
+            <div class="threat-card-icon" style="background:var(--red-soft)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <div class="threat-card-title">Alert on Failure</div>
+            <div class="threat-card-desc">If all three certbot attempts fail, a CRITICAL alert is dispatched immediately via all configured channels including PagerDuty — no rate-limiting applies to renewal failures.</div>
+            <div class="threat-card-tags"><span class="threat-tag">alert_engine.sh</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SKILLS ──────────────────────────────────────────── -->
+    <section class="section" id="skills" aria-labelledby="skills-heading">
+      <div class="section-inner">
+        <div class="section-label">Technical depth</div>
+        <h2 class="section-heading" id="skills-heading">Core capabilities</h2>
+        <p class="section-sub">Built entirely in Bash 5 — no Python, no Ruby, no Node. Runs on any POSIX system with standard coreutils, openssl, and certbot.</p>
+        <div class="skills-grid pre-reveal">
+          <div class="skill-item"><div class="skill-header"><span class="skill-name">openssl cert checking</span><span class="skill-pct">100%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="100"></div></div></div>
+          <div class="skill-item"><div class="skill-header"><span class="skill-name">certbot integration</span><span class="skill-pct">95%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="95"></div></div></div>
+          <div class="skill-item"><div class="skill-header"><span class="skill-name">Multi-channel alerts</span><span class="skill-pct">100%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="100"></div></div></div>
+          <div class="skill-item"><div class="skill-header"><span class="skill-name">Rate-limit / cooldown</span><span class="skill-pct">95%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="95"></div></div></div>
+          <div class="skill-item"><div class="skill-header"><span class="skill-name">systemd timer</span><span class="skill-pct">95%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="95"></div></div></div>
+          <div class="skill-item"><div class="skill-header"><span class="skill-name">SIEM JSON export</span><span class="skill-pct">90%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="90"></div></div></div>
+          <div class="skill-item"><div class="skill-header"><span class="skill-name">GPG backup encryption</span><span class="skill-pct">90%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="90"></div></div></div>
+          <div class="skill-item"><div class="skill-header"><span class="skill-name">Test coverage</span><span class="skill-pct">53 tests</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-pct="85"></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PLAYGROUND ──────────────────────────────────────── -->
+    <section class="section" id="playground" aria-labelledby="pg-heading">
+      <div class="section-inner">
+        <div class="section-label">Interactive demo</div>
+        <h2 class="section-heading" id="pg-heading">Simulated SSL check</h2>
+        <p class="section-sub">Select a scenario and run a simulated certificate check to see what the output looks like in a real terminal.</p>
+
+        <div class="playground-layout pre-reveal">
+          <div class="pg-controls">
+            <div>
+              <div class="pg-label">Scenario</div>
+              <div class="pg-scenario-chips" id="pg-scenarios">
+                <button class="pg-chip active" data-scenario="cert-expiring">URGENT cert — 9 days left</button>
+                <button class="pg-chip" data-scenario="cert-expired">Cert already expired</button>
+                <button class="pg-chip" data-scenario="renewal-success">CRITICAL → auto-renewed</button>
+                <button class="pg-chip" data-scenario="all-ok">All certs healthy</button>
+                <button class="pg-chip" data-scenario="unreachable">Domain unreachable</button>
+                <button class="pg-chip" data-scenario="backup">Cert backup run</button>
+              </div>
+            </div>
+            <button class="pg-run-btn" id="pg-run-btn">▶ RUN CHECK</button>
+          </div>
+
+          <div class="pg-terminal">
+            <div class="pg-titlebar">
+              <div class="pg-titlebar-left">
+                <div class="term-dots" aria-hidden="true">
+                  <span class="term-dot term-dot-r"></span>
+                  <span class="term-dot term-dot-y"></span>
+                  <span class="term-dot term-dot-g"></span>
+                </div>
+                <span class="term-title" style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);">ssl_manager.sh — playground</span>
+              </div>
+              <span class="pg-status-badge pg-status-idle" id="pg-status">IDLE</span>
+            </div>
+            <div class="pg-body" id="pg-body" aria-live="polite" aria-label="Playground terminal output">
+              <span style="color:var(--text-muted);">Select a scenario and press RUN CHECK.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+  <footer id="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <span class="footer-brand">SSL<span>·</span>MANAGER</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a class="footer-link" href="https://github.com/samiulAsumel/auto-ssl-manager" target="_blank" rel="noopener">GitHub</a>
+        <a class="footer-link" href="https://github.com/samiulAsumel/auto-ssl-manager/blob/main/README.md" target="_blank" rel="noopener">Docs</a>
+        <a class="footer-link" href="https://github.com/samiulAsumel/auto-ssl-manager/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+        <a class="footer-link" href="https://github.com/samiulAsumel/auto-ssl-manager/issues" target="_blank" rel="noopener">Issues</a>
+      </nav>
+      <span class="footer-copy">v1.0.0 · Pure Bash · RHEL 9 / Ubuntu 22.04+</span>
+    </div>
+  </footer>
+
+  <script src="scripts-data.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    // ── Clipboard helper (HTTPS + HTTP/file fallback) ──────────
+    function copyText(text, onDone) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(onDone).catch(() => _legacyCopy(text, onDone));
+      } else {
+        _legacyCopy(text, onDone);
+      }
+    }
+    function _legacyCopy(text, onDone) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try { document.execCommand('copy'); onDone(); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    // ── Scroll progress bar ────────────────────────────────────
+    const progressBar = document.getElementById('progress-bar');
+    const header = document.getElementById('site-header');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      progressBar.style.width = pct + '%';
+      header.classList.toggle('scrolled', h.scrollTop > 20);
+
+      // Active nav link
+      const sections = ['hero','install','architecture','scripts','status','alerts','renewal','skills','playground'];
+      let current = 'hero';
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top < 120) current = id;
+      }
+      document.querySelectorAll('.nav-link').forEach(l => {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+      });
+    }, { passive: true });
+
+    // ── Mobile nav ─────────────────────────────────────────────
+    const hamburger = document.querySelector('.hamburger');
+    const mobileNav = document.getElementById('mobile-nav');
+    hamburger.addEventListener('click', () => {
+      const open = hamburger.getAttribute('aria-expanded') === 'true';
+      hamburger.setAttribute('aria-expanded', String(!open));
+      mobileNav.classList.toggle('open', !open);
+    });
+    document.querySelectorAll('.mnav-link').forEach(l => {
+      l.addEventListener('click', () => {
+        hamburger.setAttribute('aria-expanded', 'false');
+        mobileNav.classList.remove('open');
+      });
+    });
+
+    // ── Copy buttons ───────────────────────────────────────────
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = btn.dataset.copy || btn.closest('.install-cmd')?.querySelector('code')?.textContent || '';
+        copyText(text, () => {
+          const orig = btn.textContent;
+          btn.textContent = 'COPIED!';
+          btn.style.color = 'var(--emerald)';
+          setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 1600);
+        });
+      });
+    });
+
+    // ── Scroll reveal ──────────────────────────────────────────
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); observer.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.pre-reveal').forEach(el => observer.observe(el));
+
+    // ── Pipeline animation ─────────────────────────────────────
+    const pipelineObs = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting) return;
+      pipelineObs.disconnect();
+      const nodes = document.querySelectorAll('[id^="pnode-"]');
+      const fill = document.getElementById('pipeline-fill');
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i < nodes.length) {
+          nodes[i].classList.add('lit');
+          if (fill && i > 0) {
+            const first = nodes[0].getBoundingClientRect();
+            const last = nodes[i].getBoundingClientRect();
+            fill.style.width = (last.left - first.left + last.width / 2) + 'px';
+          }
+          i++;
+        } else clearInterval(interval);
+      }, 180);
+    }, { threshold: 0.3 });
+    const ptrack = document.querySelector('.pipeline-track');
+    if (ptrack) pipelineObs.observe(ptrack);
+
+    // ── Skill bars ─────────────────────────────────────────────
+    const skillObs = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting) return;
+      skillObs.disconnect();
+      document.querySelectorAll('.skill-bar-fill').forEach(bar => {
+        const pct = parseInt(bar.dataset.pct || 80, 10);
+        bar.style.transform = `scaleX(${pct / 100})`;
+      });
+    }, { threshold: 0.2 });
+    const sg = document.querySelector('.skills-grid');
+    if (sg) skillObs.observe(sg);
+
+    // ── Hero terminal ──────────────────────────────────────────
+    const heroTerm = document.getElementById('hero-terminal');
+    const HERO_LINES = [
+      { cls: 'tline-dim',  text: '╔══════════════════════════════════════════╗' },
+      { cls: 'tline-warn', text: '║  Auto SSL Certificate Manager            ║' },
+      { cls: 'tline-warn', text: '║  v1.0.0 · Run 20260528_020000            ║' },
+      { cls: 'tline-dim',  text: '╚══════════════════════════════════════════╝' },
+      { cls: 'tline-plain', text: '' },
+      { cls: 'tline-info', text: '[2026-05-28 02:00:01] [LOCK] Acquired lock (PID 3141)' },
+      { cls: 'tline-info', text: '[2026-05-28 02:00:01] [ORCHESTRATOR] Loaded 4 domain(s) from domains.conf' },
+      { cls: 'tline-ok',   text: '[2026-05-28 02:00:01] [CHECK] api.example.com:443 → OK (87d remaining)' },
+      { cls: 'tline-warn', text: '[2026-05-28 02:00:02] [CHECK] blog.example.com:443 → URGENT (9d remaining)' },
+      { cls: 'tline-err',  text: '[2026-05-28 02:00:02] [CHECK] shop.example.com:443 → CRITICAL (3d remaining)' },
+      { cls: 'tline-ok',   text: '[2026-05-28 02:00:03] [CHECK] mail.example.com:443 → OK (45d remaining)' },
+      { cls: 'tline-info', text: '[2026-05-28 02:00:03] [ORCHESTRATOR] Summary: CRITICAL:1 URGENT:1 WARNING:0 OK:2' },
+      { cls: 'tline-plain', text: '' },
+      { cls: 'tline-info', text: '[2026-05-28 02:00:03] [RENEW] Attempting certbot renew for shop.example.com' },
+      { cls: 'tline-ok',   text: '[2026-05-28 02:00:07] [RENEW] ✔  shop.example.com renewed — attempt 1/3 succeeded' },
+      { cls: 'tline-ok',   text: '[2026-05-28 02:00:07] [WEBSERVER] nginx config OK — reloading' },
+      { cls: 'tline-ok',   text: '[2026-05-28 02:00:08] [VERIFY] shop.example.com verified — 90d remaining ✓' },
+      { cls: 'tline-plain', text: '' },
+      { cls: 'tline-ok',   text: '[2026-05-28 02:00:08] [ALERT] CRITICAL alert → Email + Slack + PagerDuty' },
+      { cls: 'tline-ok',   text: '[2026-05-28 02:00:08] [ALERT] URGENT alert → Email (cooldown: 24h)' },
+      { cls: 'tline-ok',   text: '[2026-05-28 02:00:08] [ORCHESTRATOR] Run 20260528_020000 complete in 7s' },
+      { cls: 'tline-plain', text: '' },
+    ];
+    let lineIndex = 0;
+    const heroObs = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting || lineIndex > 0) return;
+      heroObs.disconnect();
+      const tick = () => {
+        if (lineIndex >= HERO_LINES.length) {
+          const cursor = document.createElement('span');
+          cursor.className = 'term-cursor';
+          cursor.setAttribute('aria-hidden', 'true');
+          heroTerm.appendChild(cursor);
+          return;
+        }
+        const { cls, text } = HERO_LINES[lineIndex++];
+        const div = document.createElement('div');
+        div.className = cls;
+        div.textContent = text || '​';
+        heroTerm.appendChild(div);
+        heroTerm.scrollTop = heroTerm.scrollHeight;
+        setTimeout(tick, text ? 55 : 20);
+      };
+      setTimeout(tick, 400);
+    }, { threshold: 0.1 });
+    if (heroTerm) heroObs.observe(heroTerm);
+
+    // ── Scripts explorer ───────────────────────────────────────
+    const navList = document.getElementById('script-nav-list');
+    const content = document.getElementById('scripts-content');
+    const search  = document.getElementById('scripts-search');
+
+    const BADGE_CLASS = { bash:'badge-bash', module:'badge-mod', cron:'badge-cron', root:'badge-root', tests:'badge-tests', config:'badge-bash' };
+    const BADGE_LABEL = { bash:'bash', module:'module', cron:'cron', root:'root', tests:'tests', config:'config' };
+
+    let currentId = null;
+
+    function renderNav(filter = '') {
+      navList.innerHTML = '';
+      const fl = filter.toLowerCase();
+      SCRIPTS_DATA.forEach(s => {
+        if (fl && !s.name.toLowerCase().includes(fl) && !s.description.toLowerCase().includes(fl)) return;
+        const li = document.createElement('li');
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', s.id === currentId ? 'true' : 'false');
+        const btn = document.createElement('button');
+        btn.className = 'script-nav-btn' + (s.id === currentId ? ' active' : '');
+        btn.setAttribute('data-id', s.id);
+        btn.setAttribute('aria-label', `View ${s.name}`);
+        btn.innerHTML = `<span class="script-nav-icon" aria-hidden="true">›</span>${s.name}`;
+        btn.addEventListener('click', () => showScript(s.id));
+        li.appendChild(btn);
+        navList.appendChild(li);
+      });
+    }
+
+    function showScript(id) {
+      const s = SCRIPTS_DATA.find(x => x.id === id);
+      if (!s) return;
+      currentId = id;
+      renderNav(search.value);
+      const badges = (s.badges || []).map(b =>
+        `<span class="script-badge ${BADGE_CLASS[b] || 'badge-bash'}">${BADGE_LABEL[b] || b}</span>`
+      ).join('');
+      const escaped = s.code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      content.innerHTML = `
+        <div class="script-header">
+          <span class="script-title">${s.name}</span>
+          <div class="script-badges">${badges}</div>
+        </div>
+        <p class="script-desc">${s.description}</p>
+        <div class="script-code-wrap">
+          <button class="script-code-copy" aria-label="Copy code">COPY</button>
+          <pre><code>${escaped}</code></pre>
+        </div>`;
+      content.querySelector('.script-code-copy').addEventListener('click', function() {
+        const self = this;
+        copyText(s.code, () => {
+          self.textContent = 'COPIED!';
+          self.style.color = 'var(--emerald)';
+          setTimeout(() => { self.textContent = 'COPY'; self.style.color = ''; }, 1600);
+        });
+      });
+    }
+
+    search.addEventListener('input', () => renderNav(search.value));
+    renderNav();
+
+    // Auto-show first script
+    if (SCRIPTS_DATA.length > 0) setTimeout(() => showScript(SCRIPTS_DATA[0].id), 100);
+
+    // ── Status tabs ────────────────────────────────────────────
+    document.querySelectorAll('.det-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.det-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+        document.querySelectorAll('.det-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected','true');
+        const panel = document.getElementById(tab.dataset.panel);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    // ── Playground ─────────────────────────────────────────────
+    const pgBody    = document.getElementById('pg-body');
+    const pgStatus  = document.getElementById('pg-status');
+    const pgRunBtn  = document.getElementById('pg-run-btn');
+    const pgChips   = document.querySelectorAll('.pg-chip');
+    let pgRunning   = false;
+    let selectedScenario = 'cert-expiring';
+
+    pgChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        pgChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedScenario = chip.dataset.scenario;
+      });
+    });
+
+    const SCENARIOS = {
+      'cert-expiring': [
+        { cls:'tline-info',  t:0,   text:'[02:00:01] [ORCHESTRATOR] Run 20260528_020001 started on server01' },
+        { cls:'tline-info',  t:80,  text:'[02:00:01] [ORCHESTRATOR] Loaded 3 domain(s) from domains.conf' },
+        { cls:'tline-ok',    t:160, text:'[02:00:01] [CHECK] api.example.com:443 → OK (87d remaining)' },
+        { cls:'tline-warn',  t:280, text:'[02:00:02] [CHECK] blog.example.com:443 → URGENT (9d remaining)' },
+        { cls:'tline-ok',    t:400, text:'[02:00:02] [CHECK] mail.example.com:443 → OK (45d remaining)' },
+        { cls:'tline-info',  t:520, text:'[02:00:02] [ORCHESTRATOR] Summary: CRITICAL:0 URGENT:1 WARNING:0 OK:2' },
+        { cls:'tline-info',  t:640, text:'[02:00:02] [RENEW] blog.example.com within RENEWAL_THRESHOLD (9 < 30d) — attempting certbot' },
+        { cls:'tline-ok',    t:800, text:'[02:00:06] [RENEW] ✔  blog.example.com renewed — attempt 1/3 succeeded' },
+        { cls:'tline-ok',    t:880, text:'[02:00:06] [WEBSERVER] nginx config test OK — reloading nginx' },
+        { cls:'tline-ok',    t:960, text:'[02:00:07] [VERIFY] blog.example.com verified — 90d remaining ✓' },
+        { cls:'tline-ok',    t:1060,text:'[02:00:07] [ALERT] URGENT alert dispatched → ops@company.com (cooldown: 24h)' },
+        { cls:'tline-ok',    t:1160,text:'[02:00:07] [ORCHESTRATOR] Run complete in 6s' },
+      ],
+      'cert-expired': [
+        { cls:'tline-info',  t:0,   text:'[02:00:01] [ORCHESTRATOR] Run 20260528_020001 started on server01' },
+        { cls:'tline-info',  t:80,  text:'[02:00:01] [ORCHESTRATOR] Loaded 2 domain(s) from domains.conf' },
+        { cls:'tline-ok',    t:160, text:'[02:00:01] [CHECK] api.example.com:443 → OK (87d remaining)' },
+        { cls:'tline-err',   t:320, text:'[02:00:02] [CHECK] legacy.example.com:443 → EXPIRED (-5d overdue)' },
+        { cls:'tline-info',  t:440, text:'[02:00:02] [ORCHESTRATOR] Summary: EXPIRED:1 CRITICAL:0 URGENT:0 OK:1' },
+        { cls:'tline-info',  t:560, text:'[02:00:02] [RENEW] EMERGENCY renew for legacy.example.com (EXPIRED)' },
+        { cls:'tline-err',   t:720, text:'[02:00:05] [RENEW] ✘ attempt 1/3 failed — certbot error: challenge failed' },
+        { cls:'tline-err',   t:860, text:'[02:00:10] [RENEW] ✘ attempt 2/3 failed — certbot error: challenge failed' },
+        { cls:'tline-err',   t:1000,text:'[02:00:15] [RENEW] ✘ attempt 3/3 failed — all retries exhausted' },
+        { cls:'tline-err',   t:1120,text:'[02:00:15] [ALERT] CRITICAL alert: auto-renewal failed for legacy.example.com' },
+        { cls:'tline-ok',    t:1240,text:'[02:00:15] [ALERT] EXPIRED alert → Email + Slack + Teams + PagerDuty (no cooldown)' },
+        { cls:'tline-ok',    t:1360,text:'[02:00:15] [ORCHESTRATOR] Run complete in 14s (manual intervention required)' },
+      ],
+      'renewal-success': [
+        { cls:'tline-info',  t:0,   text:'[02:00:01] [ORCHESTRATOR] Run 20260528_020001 started on server01' },
+        { cls:'tline-info',  t:80,  text:'[02:00:01] [ORCHESTRATOR] Loaded 2 domain(s) from domains.conf' },
+        { cls:'tline-ok',    t:160, text:'[02:00:01] [CHECK] api.example.com:443 → OK (87d remaining)' },
+        { cls:'tline-err',   t:300, text:'[02:00:02] [CHECK] shop.example.com:443 → CRITICAL (3d remaining)' },
+        { cls:'tline-info',  t:420, text:'[02:00:02] [ORCHESTRATOR] Summary: CRITICAL:1 URGENT:0 WARNING:0 OK:1' },
+        { cls:'tline-info',  t:540, text:'[02:00:02] [RENEW] Attempting certbot renew for shop.example.com (CRITICAL)' },
+        { cls:'tline-ok',    t:760, text:'[02:00:06] [RENEW] ✔  shop.example.com renewed — attempt 1/3 succeeded' },
+        { cls:'tline-info',  t:860, text:'[02:00:06] [WEBSERVER] Detected nginx — testing config with nginx -t' },
+        { cls:'tline-ok',    t:960, text:'[02:00:06] [WEBSERVER] nginx config OK — reloading' },
+        { cls:'tline-ok',    t:1060,text:'[02:00:07] [VERIFY] Re-fetching live cert for shop.example.com' },
+        { cls:'tline-ok',    t:1180,text:'[02:00:08] [VERIFY] ✔  shop.example.com — new expiry 90d ≥ 60d threshold' },
+        { cls:'tline-ok',    t:1300,text:'[02:00:08] [ALERT] CRITICAL alert → Email + Slack + PagerDuty (no cooldown)' },
+        { cls:'tline-ok',    t:1420,text:'[02:00:08] [ORCHESTRATOR] Run 20260528_020001 complete in 7s' },
+      ],
+      'all-ok': [
+        { cls:'tline-info',  t:0,   text:'[02:00:01] [ORCHESTRATOR] Run 20260528_020001 started on server01' },
+        { cls:'tline-info',  t:80,  text:'[02:00:01] [ORCHESTRATOR] Loaded 4 domain(s) from domains.conf' },
+        { cls:'tline-ok',    t:160, text:'[02:00:01] [CHECK] api.example.com:443 → OK (87d remaining)' },
+        { cls:'tline-ok',    t:280, text:'[02:00:02] [CHECK] blog.example.com:443 → OK (62d remaining)' },
+        { cls:'tline-ok',    t:400, text:'[02:00:02] [CHECK] shop.example.com:443 → OK (45d remaining)' },
+        { cls:'tline-ok',    t:520, text:'[02:00:03] [CHECK] mail.example.com:443 → OK (33d remaining)' },
+        { cls:'tline-info',  t:640, text:'[02:00:03] [ORCHESTRATOR] Summary: CRITICAL:0 URGENT:0 WARNING:0 OK:4' },
+        { cls:'tline-ok',    t:760, text:'[02:00:03] [RENEW] No domains require renewal (all > 30d)' },
+        { cls:'tline-ok',    t:880, text:'[02:00:03] [ALERT] No threshold alerts — daily digest queued for 07:00' },
+        { cls:'tline-ok',    t:1000,text:'[02:00:03] [ORCHESTRATOR] Run 20260528_020001 complete in 2s ✓ All clear' },
+      ],
+      'unreachable': [
+        { cls:'tline-info',  t:0,   text:'[02:00:01] [ORCHESTRATOR] Run 20260528_020001 started on server01' },
+        { cls:'tline-info',  t:80,  text:'[02:00:01] [ORCHESTRATOR] Loaded 3 domain(s) from domains.conf' },
+        { cls:'tline-ok',    t:160, text:'[02:00:01] [CHECK] api.example.com:443 → OK (87d remaining)' },
+        { cls:'tline-warn',  t:320, text:'[02:00:06] [CHECK] down.example.com:443 → TIMEOUT (connect timeout after 10s)' },
+        { cls:'tline-warn',  t:440, text:'[02:00:06] [CHECK] down.example.com:443 — marking as UNKNOWN (openssl connect failed)' },
+        { cls:'tline-ok',    t:560, text:'[02:00:07] [CHECK] mail.example.com:443 → OK (45d remaining)' },
+        { cls:'tline-info',  t:680, text:'[02:00:07] [ORCHESTRATOR] Summary: CRITICAL:0 URGENT:0 UNKNOWN:1 OK:2' },
+        { cls:'tline-warn',  t:800, text:'[02:00:07] [ALERT] WARNING: could not reach down.example.com — manual check required' },
+        { cls:'tline-ok',    t:920, text:'[02:00:07] [ALERT] Alert dispatched → ops@company.com' },
+        { cls:'tline-ok',    t:1040,text:'[02:00:07] [ORCHESTRATOR] Run complete in 6s' },
+      ],
+      'backup': [
+        { cls:'tline-info',  t:0,   text:'[02:00:01] [BACKUP] Starting certificate backup' },
+        { cls:'tline-info',  t:80,  text:'[02:00:01] [BACKUP] Source: /etc/letsencrypt' },
+        { cls:'tline-info',  t:160, text:'[02:00:01] [BACKUP] Destination: /var/backups/ssl-certs' },
+        { cls:'tline-ok',    t:280, text:'[02:00:02] [BACKUP] Created archive: ssl-certs-20260528.tar.gz (4.2MB)' },
+        { cls:'tline-info',  t:400, text:'[02:00:02] [BACKUP] GPG_RECIPIENT set — encrypting with GPG' },
+        { cls:'tline-ok',    t:560, text:'[02:00:03] [BACKUP] Encrypted: ssl-certs-20260528.tar.gz.gpg' },
+        { cls:'tline-info',  t:680, text:'[02:00:03] [BACKUP] REMOTE_BACKUP_HOST set — rsync to backup.internal:/backups/ssl' },
+        { cls:'tline-ok',    t:880, text:'[02:00:05] [BACKUP] ✔  rsync complete — 1 file transferred' },
+        { cls:'tline-info',  t:1000,text:'[02:00:05] [BACKUP] Purging archives older than 30 days' },
+        { cls:'tline-ok',    t:1120,text:'[02:00:05] [BACKUP] Removed 2 old archive(s)' },
+        { cls:'tline-ok',    t:1240,text:'[02:00:05] [BACKUP] ✔  Backup complete in 4s' },
+      ],
+    };
+
+    pgRunBtn.addEventListener('click', () => {
+      if (pgRunning) return;
+      pgRunning = true;
+      pgRunBtn.disabled = true;
+      pgBody.innerHTML = '';
+      pgStatus.className = 'pg-status-badge pg-status-running';
+      pgStatus.textContent = 'RUNNING';
+
+      const lines = SCENARIOS[selectedScenario] || SCENARIOS['cert-expiring'];
+      const hasCrit = lines.some(l => l.cls === 'tline-crit' || l.cls === 'tline-err');
+
+      lines.forEach(({ cls, text, t }) => {
+        setTimeout(() => {
+          const div = document.createElement('div');
+          div.className = cls;
+          div.textContent = text;
+          pgBody.appendChild(div);
+          pgBody.scrollTop = pgBody.scrollHeight;
+        }, t);
+      });
+
+      const lastT = lines[lines.length - 1].t + 200;
+      setTimeout(() => {
+        pgStatus.className = 'pg-status-badge ' + (hasCrit ? 'pg-status-failed' : 'pg-status-ok');
+        pgStatus.textContent = hasCrit ? 'ALERTS SENT' : 'CLEAN';
+        pgRunning = false;
+        pgRunBtn.disabled = false;
+      }, lastT);
+    });
+
+  })();
+  </script>
+</body>
+</html>
