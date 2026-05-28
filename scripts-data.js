@@ -870,7 +870,7 @@ _emit_json_record() {
     local expiry_date="\$5" days_remaining="\$6" email="\$7"
     printf '{"host":"%s","domain":"%s","port":"%s","type":"%s","status":"%s",
       "expiry_date":"%s","days_remaining":"%s","check_time":"%s"}' \\
-        "\$(\$jesc "\$HOST")" "\$(_jesc "\$domain")" "\$port" "\$(_jesc "\$type")" \\
+        "\$(_jesc "\$HOST")" "\$(_jesc "\$domain")" "\$port" "\$(_jesc "\$type")" \\
         "\$status" "\$(_jesc "\${expiry_date:-}")" "\${days_remaining:--}" "\$TS"
 }
 
