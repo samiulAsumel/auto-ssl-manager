@@ -407,3 +407,7 @@ sudo snap install --classic certbot
 ---
 
 *Built with Bash · No external dependencies beyond openssl and certbot · RHEL 9 / Rocky Linux / Ubuntu 22.04 / Ubuntu 24.04*
+
+## Author
+
+Designed & developed by [samiulAsumel](https://github.com/samiulAsumel) · Built with Claude Code
