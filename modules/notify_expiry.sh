@@ -40,7 +40,8 @@ _dispatch_ssl_alerts() {
 
     # ── URGENT — rate-limited (once per 24 hours) ─────────────────────────
     if [[ ${#urgent_results[@]} -gt 0 ]]; then
-        local key="URGENT_SSL_$(date '+%Y%m%d')"
+        local key
+        key="URGENT_SSL_$(date '+%Y%m%d')"
         if _alert_allowed "$key" "${URGENT_ALERT_COOLDOWN:-1440}"; then
             local subject
             subject="${#urgent_results[@]} SSL certificate(s) expiring in < ${THRESHOLD_URGENT} days on $(hostname -s)"
@@ -51,7 +52,8 @@ _dispatch_ssl_alerts() {
 
     # ── WARNING — rate-limited (once per 48 hours) ────────────────────────
     if [[ ${#warning_results[@]} -gt 0 ]]; then
-        local key="WARNING_SSL_$(date '+%Y%m%d')"
+        local key
+        key="WARNING_SSL_$(date '+%Y%m%d')"
         if _alert_allowed "$key" "${WARNING_ALERT_COOLDOWN:-2880}"; then
             local subject
             subject="${#warning_results[@]} SSL certificate(s) expiring within ${THRESHOLD_WARNING} days on $(hostname -s)"
